@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fisek Rider 2" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Fisek Rider 2&quot;,&quot;short_name&quot;:&quot;Fisek Rider 2&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#09090b&quot;,&quot;theme_color&quot;:&quot;#09090b&quot;,&quot;start_url&quot;:&quot;.&quot;}" />
+  <title>Fisek Rider 2 — Wolt & efood</title>
+  <style>
+    :root {
+      --bg: #09090b; --surface: #121216; --surface-2: #1b1b21; --surface-3: #26262f;
+      --border: rgba(255,255,255,0.08); --border-acc: rgba(226,232,240,0.28);
+      --text: #fafafa; --muted: rgba(244,244,245,0.62); --muted-2: rgba(244,244,245,0.32);
+      --acc: #e2e8f0; --acc-soft: rgba(226,232,240,0.14);
+      --ice: #38bdf8; --wolt: #009de0; --efood: #ff3b30; --tips: #30d158; --warn: #ff9f0a; --danger: #ff453a;
+      --radius: 22px; --radius-sm: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at 85% -5%, rgba(56,189,248,0.12), transparent 44%), radial-gradient(circle at 12% 10%, rgba(226,232,240,0.07), transparent 40%), var(--bg);
+      color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased;
+    }
+    body { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+    .num { font-variant-numeric: tabular-nums; }
+
+    header {
+      position: sticky; top: 0; z-index: 20; background: rgba(9,9,11,0.78);
+      backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+      padding: calc(14px + env(safe-area-inset-top)) 18px 12px; border-bottom: 0.5px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header-left { display: flex; align-items: center; gap: 11px; }
+    .app-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg,#27272a,#0f0f12); border: 0.5px solid var(--border-acc); display: flex; align-items: center; justify-content: center; }
+    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .lux-badge { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--acc); background: var(--acc-soft); border: 0.5px solid var(--border-acc); padding: 5px 10px; border-radius: 999px; }
+
+    main { padding: 16px; max-width: 560px; margin: 0 auto; }
+    .tab-view { display: none; animation: fadeSlide 0.22s ease-out; }
+    .tab-view.active { display: block; }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+    .section-title { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 6px 4px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: linear-gradient(180deg,rgba(255,255,255,0.025),rgba(255,255,255,0.0)),var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.35); overflow: hidden; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row > div { min-width: 0; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .brand-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .brand-svg { width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0; display: block; }
+    .field-wrap { position: relative; display: flex; align-items: center; }
+    .field-wrap .currency { position: absolute; right: 13px; color: var(--muted); font-size: 0.95rem; font-weight: 600; pointer-events: none; }
+
+    input { display: block; width: 100%; max-width: 100%; min-width: 0; background: var(--surface-2); border: 0.5px solid var(--border); color: var(--text); border-radius: var(--radius-sm); padding: 13px 14px; font-size: 1.02rem; font-weight: 600; outline: none; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; }
+    .field-wrap input { padding-right: 32px; }
+    input::placeholder { color: var(--muted-2); font-weight: 500; }
+    input:focus { border-color: var(--ice); background: var(--surface-3); }
+    input[type="date"], input[type="time"] { color-scheme: dark; min-height: 48px; line-height: 1.2; text-align: left; }
+
+    .duration-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(56,189,248,0.12); border: 0.5px solid rgba(56,189,248,0.32); color: var(--ice); font-size: 0.78rem; font-weight: 700; }
+    .tip-pills { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin-top: 10px; }
+    .tip-pills-sub { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px; margin-top: 6px; }
+    .tip-btn { background: rgba(48,209,88,0.12); border: 0.5px solid rgba(48,209,88,0.38); color: var(--tips) !important; padding: 11px 2px; border-radius: 12px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .tip-btn:active { transform: scale(0.97); }
+    .tip-ghost { visibility: hidden; pointer-events: none; }
+    .link-btn { background: none; border: none; color: var(--danger); font-size: 0.76rem; font-weight: 600; cursor: pointer; padding: 4px 2px; }
+
+    .btn-primary { width: 100%; background: linear-gradient(135deg,#f1f5f9,#cbd5e1); color: #09090b; border: none; padding: 15px; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .timer-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; align-items: stretch; }
+    .btn-timer { width: 100%; background: rgba(56,189,248,0.12); color: var(--ice); border: 0.5px solid rgba(56,189,248,0.42); padding: 14px; border-radius: var(--radius-sm); font-size: 0.96rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-timer.running { background: rgba(255,69,58,0.16); color: #ff6961; border-color: rgba(255,69,58,0.55); }
+    .btn-sound { background: rgba(56,189,248,0.12); color: var(--ice); border: 0.5px solid rgba(56,189,248,0.42); border-radius: var(--radius-sm); padding: 0 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-sound.muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff453a; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+    .timer-meta { margin-top: 7px; text-align: center; font-size: 0.78rem; color: var(--muted); }
+
+    .btn-secondary { width: 100%; background: var(--surface-2); color: var(--text); border: 0.5px solid var(--border); padding: 12px 14px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .icon-actions { display: flex; gap: 6px; }
+    .btn-icon { background: var(--surface-3); color: var(--text); border: 0.5px solid var(--border); width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .btn-icon.danger { background: rgba(255,69,58,0.14); color: var(--danger); border-color: rgba(255,69,58,0.25); }
+
+    .segmented { display: grid; grid-template-columns: repeat(3,1fr); background: var(--surface-2); padding: 3px; border-radius: 12px; gap: 2px; border: 0.5px solid var(--border); }
+    .segmented.two-col { grid-template-columns: repeat(2,1fr); }
+    .seg-btn { background: transparent; border: none; color: var(--muted); padding: 8px 6px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .seg-btn.active { background: linear-gradient(135deg,#f1f5f9,#cbd5e1); color: #09090b; font-weight: 700; }
+
+    .quick-ranges { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 12px; }
+    .quick-ranges button { background: var(--surface-2); border: 0.5px solid var(--border); color: var(--muted); border-radius: 10px; padding: 7px 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .hero-card { background: radial-gradient(circle at 100% 0%,rgba(56,189,248,0.16),transparent 55%),linear-gradient(160deg,#18181f,#101014); border: 0.5px solid rgba(56,189,248,0.34); border-radius: var(--radius); padding: 20px; margin-bottom: 12px; }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; }
+    .hero-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .hero-value { font-size: 2.45rem; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 10px; }
+    .hero-meta { display: flex; gap: 12px; font-size: 0.84rem; color: var(--muted); align-items: center; flex-wrap: wrap; }
+    .hero-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .hero-split-box { background: rgba(255, 255, 255, 0.04); border: 0.5px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .hero-split-title { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.02em; }
+    .hero-split-amount { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 15px; }
+    .stat-box.full { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 7px; }
+    .stat-value { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+    .stat-box.full .stat-value { margin-top: 0; }
+    .stat-sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot.apps { background: linear-gradient(135deg,var(--wolt),var(--efood)); }
+    .dot.tips { background: var(--tips); }
+    .dot.hours { background: var(--ice); }
+
+    .mini-gauge-card {
+      background: radial-gradient(circle at 80% 0%,rgba(56,189,248,0.16),transparent 60%),linear-gradient(160deg,#17171e,#101015);
+      border: 0.5px solid rgba(56,189,248,0.28); border-radius: 18px; padding: 11px 14px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+    }
+    .mini-gauge-left { min-width: 0; }
+    .mini-gauge-k { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+    .mini-gauge-v { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 1px; }
+    .mini-gauge-sub { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-gauge-svg { width: 112px; height: 62px; flex-shrink: 0; overflow: visible; }
+
+    .gauge-card { background: radial-gradient(circle at 50% 0%,rgba(56,189,248,0.14),transparent 65%),linear-gradient(180deg,#17171e,#0f0f13); border: 0.5px solid rgba(255,255,255,0.14); border-radius: var(--radius); padding: 18px 16px 16px; margin-bottom: 12px; text-align: center; }
+    .gauge-svg { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+    .gauge-regime { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin-top: 2px; }
+    .gauge-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .gauge-detail {
+      font-size: 0.84rem; font-weight: 700; color: #f8fafc; opacity: 1; margin-top: 10px;
+      padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,0.06);
+      border: 0.5px solid rgba(255,255,255,0.16); line-height: 1.45; letter-spacing: -0.01em;
+    }
+    .gauge-detail.active-holiday { color: #e0f2fe; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); }
+    .gauge-detail.weather-dampened { color: #fef3c7; background: rgba(255,159,10,0.16); border-color: rgba(255,159,10,0.48); }
+    .zone-scale { display: grid; grid-template-columns: repeat(5,1fr); gap: 4px; margin-top: 14px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; }
+    .zone-pill { padding: 5px 2px; border-radius: 8px; background: var(--surface-2); color: var(--muted); border: 0.5px solid transparent; }
+    .zone-pill.active { color: #fff; border-color: rgba(255,255,255,0.35); background: var(--surface-3); }
+
+    .hourly-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .hour-tile {
+      min-width: 78px; background: var(--surface-2); border: 0.5px solid var(--border);
+      border-radius: 14px; padding: 10px 8px; text-align: center; flex-shrink: 0; color: var(--text);
+      cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .hour-tile:active { transform: scale(0.95); }
+    .hour-tile.active { border-color: var(--ice); background: rgba(56,189,248,0.18); box-shadow: 0 0 0 1px rgba(56,189,248,0.28); }
+    .hour-t { font-size: 0.78rem; font-weight: 800; }
+    .hour-ic { font-size: 1.08rem; margin: 4px 0; }
+    .hour-temp { font-size: 0.84rem; font-weight: 700; }
+    .hour-rain { font-size: 0.68rem; color: var(--ice); margin-top: 2px; font-weight: 700; }
+
+    .history-folders { display: flex; flex-direction: column; gap: 10px; }
+    .folder-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .folder-card.open { border-color: rgba(56,189,248,0.35); }
+    .folder-header { width: 100%; background: none; border: none; color: var(--text); padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left; }
+    .folder-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .folder-icon { width: 38px; height: 38px; border-radius: 12px; background: rgba(56,189,248,0.12); border: 0.5px solid rgba(56,189,248,0.28); color: var(--ice); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .folder-date { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .folder-count { font-size: 0.7rem; font-weight: 700; color: var(--muted); background: var(--surface-3); padding: 2px 7px; border-radius: 999px; }
+    .folder-sub { font-size: 0.77rem; color: var(--muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .folder-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .folder-total { font-weight: 800; font-size: 1.06rem; color: var(--ice); }
+    .folder-chevron { color: var(--muted); transition: transform 0.2s ease; }
+    .folder-card.open .folder-chevron { transform: rotate(180deg); color: var(--ice); }
+    .folder-body { display: none; border-top: 0.5px solid var(--border); background: rgba(0,0,0,0.18); }
+    .folder-card.open .folder-body { display: block; }
+    .entry-item { padding: 12px 16px; border-bottom: 0.5px solid var(--border); }
+    .entry-item:last-child { border-bottom: none; }
+    .entry-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .entry-time { color: var(--text); font-size: 0.88rem; font-weight: 600; }
+    .entry-total { font-weight: 700; font-size: 0.96rem; color: var(--acc); }
+    .entry-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.77rem; color: var(--muted); }
+    .pill-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: rgba(48,209,88,0.14); color: var(--tips); margin-left: 6px; }
+
+    nav.bottom-nav { position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; right: 12px; max-width: 480px; margin: 0 auto; background: rgba(18,18,22,0.88); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border: 0.5px solid var(--border-acc); border-radius: 34px; display: grid; grid-template-columns: repeat(4,1fr); padding: 6px; box-shadow: 0 14px 36px rgba(0,0,0,0.65); z-index: 30; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 0.66rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 0; border-radius: 28px; cursor: pointer; }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active { color: var(--ice); background: rgba(56,189,248,0.14); }
+
+    .toast { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-16px); background: #1b1b21; border: 0.5px solid rgba(56,189,248,0.45); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity 0.2s,transform 0.2s; z-index: 60; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .gif-overlay {
+      position: fixed; inset: 0; z-index: 100; background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gif-overlay.show { display: flex; }
+    .gif-card {
+      background: linear-gradient(160deg, #1b1b22, #101015);
+      border: 0.5px solid rgba(56, 189, 248, 0.42);
+      border-radius: 24px; padding: 22px 26px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .gif-card img { width: 120px; height: 120px; display: block; margin: 0 auto 10px; }
+    .gif-title { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <div class="app-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.1"><path d="M12 2L15 8.5L22 9.3L17 14.2L18.2 21.2L12 17.8L5.8 21.2L7 14.2L2 9.3L9 8.5L12 2Z"/></svg></div>
+      <h1>Fisek Rider 2</h1>
+    </div>
+    <span class="lux-badge">Platinum Local</span>
+  </header>
+
+  <div id="toast" class="toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toast-msg">Αποθηκεύτηκε</span>
+  </div>
+
+  <div id="gif-overlay" class="gif-overlay" onclick="hideGifOverlay()">
+    <div class="gif-card" onclick="event.stopPropagation()">
+      <img id="gif-overlay-img" src="" alt="" />
+      <div class="gif-title" id="gif-overlay-title">Έναρξη βάρδιας</div>
+    </div>
+  </div>
+
+  <main>
+    <!-- TAB 1: ΕΙΣΑΓΩΓΗ -->
+    <section id="tab-add" class="tab-view active">
+      <div class="mini-gauge-card" onclick="switchTab('index',document.querySelector('.nav-btn[data-tab=\"index\"]'))">
+        <div class="mini-gauge-left">
+          <div class="mini-gauge-k">Δείκτης Κίνησης</div>
+          <div class="mini-gauge-v" id="mini-idx-regime">Δυνατά</div>
+          <div class="mini-gauge-sub" id="mini-idx-sub">Πάτα για αναλυτικό καιρό</div>
+        </div>
+        <svg class="mini-gauge-svg" viewBox="0 0 140 78" aria-hidden="true">
+          <defs><linearGradient id="miniGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ef4444"/><stop offset="28%" stop-color="#f97316"/><stop offset="52%" stop-color="#eab308"/><stop offset="76%" stop-color="#22c55e"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+          <path d="M 14 68 A 56 56 0 0 1 126 68" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 14 68 A 56 56 0 0 1 126 68" fill="none" stroke="url(#miniGrad)" stroke-width="10" stroke-linecap="round"/>
+          <g id="mini-gauge-needle" transform="rotate(0 70 68)"><polygon points="67.5,68 70,18 72.5,68" fill="#fafafa"/><circle cx="70" cy="68" r="5.5" fill="#09090b" stroke="#fafafa" stroke-width="2"/></g>
+        </svg>
+      </div>
+
+      <div class="section-title">
+        <span id="form-mode-label">Νέα Καταχώρηση</span>
+        <button type="button" class="link-btn" id="cancel-edit-btn" style="display:none;" onclick="cancelEdit()">Ακύρωση</button>
+      </div>
+      <div class="card">
+        <div style="margin-bottom:14px;"><label for="in-date">Ημερομηνία</label><input type="date" id="in-date" /></div>
+        <div class="row" style="margin-bottom:16px;">
+          <div>
+            <label for="in-wolt" class="brand-label"><svg class="brand-svg" viewBox="0 0 32 32"><defs><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00b4ff"/><stop offset="100%" stop-color="#0082c8"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#gw)"/><path d="M7.5 10.5L11.2 22h2.4l2.4-7.6L18.4 22h2.4l3.7-11.5h-3l-2 7.2-2.2-7.2h-2.6l-2.2 7.2-2-7.2h-3z" fill="#fff"/></svg><span>Wolt</span></label>
+            <div class="field-wrap"><input type="number" step="0.01" inputmode="decimal" id="in-wolt" placeholder="0.00" /><span class="currency">€</span></div>
+          </div>
+          <div>
+            <label for="in-efood" class="brand-label"><svg class="brand-svg" viewBox="0 0 32 32"><defs><linearGradient id="ge" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d42"/><stop offset="100%" stop-color="#d9261c"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#ge)"/><path d="M22.2 17.5c.1-.5.2-1 .2-1.6 0-3.7-2.6-6.4-6.3-6.4-3.9 0-6.6 2.8-6.6 6.7 0 4 2.7 6.6 6.9 6.6 2.2 0 4-.7 5.2-1.9l-1.9-2c-.9.8-1.9 1.2-3.2 1.2-1.9 0-3.2-1-3.5-2.6h9.2zm-9.2-2.5c.3-1.6 1.4-2.7 3.1-2.7 1.6 0 2.8 1.1 2.9 2.7h-6z" fill="#fff"/></svg><span>efood</span></label>
+            <div class="field-wrap"><input type="number" step="0.01" inputmode="decimal" id="in-efood" placeholder="0.00" /><span class="currency">€</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <label for="in-tips" style="margin:0;display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:600;"><span class="dot tips"></span> Tips</label>
+            <button type="button" class="link-btn" onclick="document.getElementById('in-tips').value='0'">Μηδενισμός</button>
+          </div>
+          <div class="field-wrap"><input type="number" step="0.01" inputmode="decimal" id="in-tips" placeholder="0.00" value="0" /><span class="currency">€</span></div>
+          <div class="tip-pills">
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(0.5)">+0,50</button>
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(1)">+1</button>
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(1.5)">+1,50</button>
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(2)">+2</button>
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(5)">+5</button>
+          </div>
+          <div class="tip-pills-sub">
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(0.1)">+0,10</button>
+            <button type="button" class="tip-btn num" onclick="quickSaveTip(0.2)">+0,20</button>
+            <span class="tip-ghost"></span>
+            <span class="tip-ghost"></span>
+            <span class="tip-ghost"></span>
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="in-hours">Ώρες εργασίας</label>
+          <input type="text" inputmode="decimal" id="in-hours" placeholder="0,0" />
+          <div class="duration-chip num" id="hours-preview"><span>0ώ 0λ</span></div>
+        </div>
+        <button type="button" class="btn-primary" id="save-entry-btn" onclick="saveEntry()">Αποθήκευση</button>
+        <div class="timer-row">
+          <button type="button" class="btn-timer num" id="timer-btn" onclick="toggleTimer()"><span id="timer-indicator" style="display:none;" class="live-dot"></span><span id="timer-label">Start</span></button>
+          <button type="button" class="btn-sound" id="sound-toggle-btn" onclick="toggleSound()" aria-label="Ήχος/GIF χρονόμετρου"><span id="sound-icon">🔊</span><span id="sound-label">Ήχος/GIF</span></button>
+        </div>
+        <div class="timer-meta num" id="timer-meta" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ΣΥΝΟΨΗ -->
+    <section id="tab-stats" class="tab-view">
+      <div class="section-title">Φίλτρα & Εύρος</div>
+      <div class="card">
+        <div class="quick-ranges">
+          <button onclick="setRange('today')">Σήμερα</button>
+          <button onclick="setRange('week')">Εβδομάδα</button>
+          <button onclick="setRange('month')">Μήνας</button>
+          <button onclick="setRange('all')">Όλα</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <div><label for="f-from">Από</label><input type="date" id="f-from" onchange="renderStats()" /></div>
+          <div><label for="f-to">Έως</label><input type="date" id="f-to" onchange="renderStats()" /></div>
+        </div>
+        <div class="segmented" id="source-filter">
+          <button class="seg-btn active" data-src="all" onclick="setSourceFilter('all')">Όλα</button>
+          <button class="seg-btn" data-src="apps" onclick="setSourceFilter('apps')">Wolt+efood</button>
+          <button class="seg-btn" data-src="tips" onclick="setSourceFilter('tips')">Tips</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-top"><span class="hero-label" id="st-main-label">Σύνολο — Όλα</span><button class="btn-icon" onclick="copySummary()" aria-label="Αντιγραφή">⎘</button></div>
+        <div class="hero-value num" id="st-main-total">0,00 €</div>
+        <div class="hero-split-grid" id="st-apps-split" style="display:none;">
+          <div class="hero-split-box" style="border-color: rgba(255,59,48,0.35);">
+            <div class="hero-split-title" style="color: var(--efood);">efood</div>
+            <div class="hero-split-amount num" id="st-hero-efood">0,00 €</div>
+          </div>
+          <div class="hero-split-box" style="border-color: rgba(0,157,224,0.35);">
+            <div class="hero-split-title" style="color: var(--wolt);">Wolt</div>
+            <div class="hero-split-amount num" id="st-hero-wolt">0,00 €</div>
+          </div>
+        </div>
+        <div class="hero-meta num" style="margin-top:10px;"><span id="st-main-sub">0ώ 0λ</span><span>•</span><span id="st-avg" style="color:var(--ice);font-weight:700;">0,00 €/ώ</span></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label"><span class="dot apps"></span> Wolt + efood</div><div class="stat-value num" id="st-apps">0,00 €</div><div class="stat-sub num" id="st-apps-hr">0,00 €/ώ</div></div>
+        <div class="stat-box"><div class="stat-label"><span class="dot tips"></span> Tips</div><div class="stat-value num" style="color:var(--tips);" id="st-tips">0,00 €</div><div class="stat-sub num" id="st-tips-hr">0,00 €/ώ</div></div>
+        <div class="stat-box full"><div class="stat-label"><span class="dot hours"></span> Ώρες εργασίας</div><div class="stat-value num" style="color:var(--ice);" id="st-hours-only">0ώ 0λ</div></div>
+        <div class="stat-box full"><div><div class="stat-label">Ημέρες εργασίας</div><div class="stat-sub num" id="st-avg-day">Μ.Ο./μέρα: 0,00 €</div></div><div class="stat-value num" id="st-days">0</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ΔΕΙΚΤΗΣ -->
+    <section id="tab-index" class="tab-view">
+      <div class="section-title"><span>Δείκτης Κίνησης</span><span id="idx-sync-status">Αυτόματο</span></div>
+      <div class="gauge-card">
+        <svg class="gauge-svg" viewBox="0 0 260 148" aria-label="Δείκτης όγκου εργασίας">
+          <defs><linearGradient id="fgGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ef4444"/><stop offset="28%" stop-color="#f97316"/><stop offset="52%" stop-color="#eab308"/><stop offset="76%" stop-color="#22c55e"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+          <path d="M 24 130 A 106 106 0 0 1 236 130" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M 24 130 A 106 106 0 0 1 236 130" fill="none" stroke="url(#fgGrad)" stroke-width="18" stroke-linecap="round"/>
+          <g id="gauge-needle" transform="rotate(0 130 130)"><polygon points="126,130 130,34 134,130" fill="#fafafa"/><circle cx="130" cy="130" r="10" fill="#09090b" stroke="#fafafa" stroke-width="3"/></g>
+        </svg>
+        <div class="gauge-regime" id="idx-regime">Δυνατά</div>
+        <div class="gauge-sub" id="idx-sub">Πάτα μια ώρα παρακάτω για να δεις πώς αλλάζει ο Δείκτης</div>
+        <div class="gauge-detail" id="idx-detail">Γιορτή: καμία σήμερα · Επόμενη: 24/12/2026 Παραμονή Χριστουγέννων (+22)</div>
+        <div class="zone-scale" id="idx-zones">
+          <div class="zone-pill">Νεκρά</div><div class="zone-pill">Ήρεμα</div><div class="zone-pill">Μέτρια</div><div class="zone-pill">Δυνατά</div><div class="zone-pill">Φωτιά</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin:0 0 10px;">Καιρός — Επόμενες ώρες</div>
+        <div class="hourly-strip" id="idx-hourly"></div>
+      </div>
+
+      <div class="card">
+        <div class="segmented two-col" id="idx-day-switch" style="margin-bottom:12px;">
+          <button type="button" class="seg-btn active" data-day="today" onclick="setIndexDay('today')">Σήμερα</button>
+          <button type="button" class="seg-btn" data-day="tomorrow" onclick="setIndexDay('tomorrow')">Αύριο</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <div><label for="idx-date">Ημερομηνία</label><input type="date" id="idx-date" onchange="syncDaySwitchUI();syncWeather(false);" /></div>
+          <div><label for="idx-time">Ώρα</label><input type="time" id="idx-time" onchange="recomputeIndex()" /></div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="syncWeather(true)">Ανανέωση ωριαίου καιρού (Πυλαία)</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: ΙΣΤΟΡΙΚΟ -->
+    <section id="tab-history" class="tab-view">
+      <div class="section-title">Backup & Εξαγωγή</div>
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn-secondary" onclick="exportBackup()">Backup JSON</button>
+          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Επαναφορά</button>
+        </div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <button class="btn-secondary" onclick="exportCSV()">Εξαγωγή Excel (CSV)</button>
+      </div>
+      <div class="section-title"><span>Φάκελοι Ημερών</span><span id="hist-count">0 ημέρες</span></div>
+      <div class="history-folders" id="history-list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="add" onclick="switchTab('add',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Εισαγωγή</span></button>
+    <button class="nav-btn" data-tab="stats" onclick="switchTab('stats',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Σύνοψη</span></button>
+    <button class="nav-btn" data-tab="index" onclick="switchTab('index',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 1 8-8"/><path d="M12 12l5-3"/></svg><span>Δείκτης</span></button>
+    <button class="nav-btn" data-tab="history" onclick="switchTab('history',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><span>Ιστορικό</span></button>
+  </nav>
+
+  <script>
+    const KEY_ENTRIES = 'rider_entries_v2';
+    const KEY_TIMER_START = 'rider_active_timer_start_v1';
+    const KEY_WEATHER_HOURLY = 'rider_weather_hourly_v1';
+    const KEY_SOUND_ENABLED = 'rider_sound_enabled_v1';
+
+    const BUILTIN_GIF_CUES = {
+      start: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#30d158" stroke-width="6" stroke-dasharray="18 10"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="1.1s" repeatCount="indefinite"/></circle><polygon points="48,38 84,60 48,82" fill="#30d158"/></svg>'),
+      stop: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#ff453a" stroke-width="6" stroke-dasharray="14 10"><animateTransform attributeName="transform" type="rotate" from="360 60 60" to="0 60 60" dur="1.1s" repeatCount="indefinite"/></circle><rect x="40" y="40" width="40" height="40" rx="8" fill="#ff453a"/></svg>')
+    };
+
+    let entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
+    let hourlyCache = JSON.parse(localStorage.getItem(KEY_WEATHER_HOURLY) || 'null');
+    let soundEnabled = localStorage.getItem(KEY_SOUND_ENABLED) !== '0';
+    let activeSource = 'all', editingId = null, timerInterval = null, gifOverlayTimer = null, openFolders = new Set();
+    let audioCtx = null;
+
+    function hideGifOverlay() {
+      const overlay = document.getElementById('gif-overlay');
+      const img = document.getElementById('gif-overlay-img');
+      if (gifOverlayTimer) { clearTimeout(gifOverlayTimer); gifOverlayTimer = null; }
+      if (overlay) overlay.classList.remove('show');
+      if (img) img.removeAttribute('src');
+    }
+
+    function showTimerGif(mode) {
+      if (!soundEnabled) return;
+      const overlay = document.getElementById('gif-overlay');
+      const img = document.getElementById('gif-overlay-img');
+      const title = document.getElementById('gif-overlay-title');
+      if (!overlay || !img) return;
+      if (gifOverlayTimer) clearTimeout(gifOverlayTimer);
+      img.src = BUILTIN_GIF_CUES[mode] || BUILTIN_GIF_CUES.start;
+      if (title) title.textContent = mode === 'start' ? 'Έναρξη βάρδιας' : 'Λήξη βάρδιας';
+      overlay.classList.add('show');
+      gifOverlayTimer = setTimeout(() => { hideGifOverlay(); }, 1800);
+    }
+
+    function updateSoundUI() {
+      const btn = document.getElementById('sound-toggle-btn');
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (!btn) return;
+      btn.classList.toggle('muted', !soundEnabled);
+      icon.textContent = soundEnabled ? '🔊' : '🔇';
+      label.textContent = soundEnabled ? 'Ήχος/GIF' : 'Σίγαση';
+      if (!soundEnabled) hideGifOverlay();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(KEY_SOUND_ENABLED, soundEnabled ? '1' : '0');
+      updateSoundUI();
+      showToast(soundEnabled ? 'Ήχος & GIF ενεργά' : 'Σίγαση ήχου & GIF');
+    }
+
+    function playTimerCue(mode) {
+      if (!soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = mode === 'start'
+          ? [{ f: 523.25, t: 0.00, d: 0.24 }, { f: 659.25, t: 0.22, d: 0.24 }, { f: 783.99, t: 0.44, d: 0.55 }]
+          : [{ f: 783.99, t: 0.00, d: 0.24 }, { f: 587.33, t: 0.22, d: 0.24 }, { f: 440.00, t: 0.44, d: 0.55 }];
+        notes.forEach(n => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.f, now + n.t);
+          gain.gain.setValueAtTime(0.0001, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + n.t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.t + n.d);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.03);
+        });
+      } catch {}
+    }
+
+    function toLocalISO(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function todayISO() { return toLocalISO(new Date()); }
+    function addDaysISO(iso, days) { const [y,m,d]=iso.split('-').map(Number); const dt=new Date(y,m-1,d+days); return toLocalISO(dt); }
+    function nowTimeHM() { return new Date().toTimeString().slice(0,5); }
+    function fmtEUR(n) { return (Number(n)||0).toFixed(2).replace('.',',') + ' €'; }
+
+    function parseCustomHoursToMinutes(val) {
+      if (!val) return 0;
+      const clean = String(val).trim().replace(',','.');
+      if (!clean.includes('.')) { const h = parseInt(clean,10); return isNaN(h)?0:h*60; }
+      const [hStr,mStr] = clean.split('.');
+      const h = parseInt(hStr||'0',10)||0;
+      const m = mStr.length===1 ? parseInt(mStr,10)*10 : parseInt(mStr.slice(0,2),10);
+      return h*60 + (isNaN(m)?0:m);
+    }
+    function minutesToCustomInput(mins) { const h=Math.floor(mins/60), m=Math.round(mins%60); return m===0?String(h):(m%10===0?`${h},${m/10}`:`${h},${String(m).padStart(2,'0')}`); }
+    function fmtMinutes(totalMins) { return `${Math.floor(totalMins/60)}ώ ${Math.round(totalMins%60)}λ`; }
+    function fmtHMS(sec) { const s=Math.max(0,Math.floor(sec)); return `${Math.floor(s/3600)}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+    function fmtDateGR(iso) { if(!iso)return ''; const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+
+    function showToast(msg) { const t=document.getElementById('toast'); document.getElementById('toast-msg').textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2400); }
+    function sortAndSaveEntries() { entries.sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))||(b.createdAt||0)-(a.createdAt||0)); localStorage.setItem(KEY_ENTRIES,JSON.stringify(entries)); }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-view').forEach(el=>el.classList.remove('active'));
+      document.getElementById('tab-'+id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id==='add') recomputeIndex();
+      if (id==='stats') setRange('today');
+      if (id==='index') { syncDaySwitchUI(); syncWeather(false); recomputeIndex(); }
+      if (id==='history') renderHistory();
+    }
+
+    document.getElementById('in-hours').addEventListener('input', e => { document.getElementById('hours-preview').querySelector('span').textContent = fmtMinutes(parseCustomHoursToMinutes(e.target.value)); });
+
+    function getActiveTimerStart() { const ts=Number(localStorage.getItem(KEY_TIMER_START)||0); return Number.isFinite(ts)&&ts>0?ts:0; }
+    function updateTimerUI() {
+      const startMs=getActiveTimerStart(), btn=document.getElementById('timer-btn'), dot=document.getElementById('timer-indicator'), label=document.getElementById('timer-label'), meta=document.getElementById('timer-meta');
+      if(!startMs){ btn.classList.remove('running'); dot.style.display='none'; label.textContent='Start'; meta.style.display='none'; if(timerInterval){clearInterval(timerInterval);timerInterval=null;} return; }
+      btn.classList.add('running'); dot.style.display='inline-block'; label.textContent=`Stop • ${fmtHMS((Date.now()-startMs)/1000)}`;
+      const sd=new Date(startMs); meta.style.display='block'; meta.textContent=`Έναρξη: ${fmtDateGR(toLocalISO(sd))} ${sd.toTimeString().slice(0,5)}`;
+      if(!timerInterval) timerInterval=setInterval(updateTimerUI,1000);
+    }
+
+    function buildMidnightSplitEntries(startMs, endMs) {
+      const safeEnd = Math.max(startMs + 60000, endMs);
+      const segments = [];
+      let cursor = startMs;
+      while (cursor < safeEnd) {
+        const curDate = new Date(cursor);
+        const nextMidnight = new Date(curDate.getFullYear(), curDate.getMonth(), curDate.getDate() + 1, 0, 0, 0, 0).getTime();
+        const segEnd = Math.min(safeEnd, nextMidnight);
+        const durationMs = segEnd - cursor;
+        if (durationMs > 0) {
+          segments.push({ startMs: cursor, endMs: segEnd, durationMs, date: toLocalISO(curDate), time: curDate.toTimeString().slice(0,5) });
+        }
+        cursor = nextMidnight;
+      }
+      if (!segments.length) {
+        const sd = new Date(startMs);
+        return [{ id:`timer-${endMs}-0`, createdAt:endMs, time:sd.toTimeString().slice(0,5), kind:'shift', date:toLocalISO(sd), wolt:0, efood:0, tips:0, minutes:1 }];
+      }
+      const totalMs = segments.reduce((s, seg) => s + seg.durationMs, 0);
+      const totalMinutes = Math.max(1, Math.round(totalMs / 60000));
+      const shares = segments.map((seg, idx) => {
+        const exact = (seg.durationMs / totalMs) * totalMinutes;
+        const floorVal = Math.floor(exact);
+        return { ...seg, minutes: floorVal, remainder: exact - floorVal, idx };
+      });
+      let rem = totalMinutes - shares.reduce((s, x) => s + x.minutes, 0);
+      const ordered = [...shares].sort((a, b) => b.remainder - a.remainder || a.idx - b.idx);
+      for (let i = 0; i < rem; i++) ordered[i % ordered.length].minutes += 1;
+
+      return shares
+        .filter(s => s.minutes > 0)
+        .map((s, idx) => ({
+          id: `timer-${endMs}-${idx}`, createdAt: endMs + idx, time: s.time,
+          kind: 'shift', date: s.date, wolt: 0, efood: 0, tips: 0, minutes: s.minutes
+        }));
+    }
+
+    function toggleTimer() {
+      const startMs=getActiveTimerStart();
+      if(!startMs){
+        localStorage.setItem(KEY_TIMER_START,String(Date.now()));
+        updateTimerUI();
+        playTimerCue('start');
+        showTimerGif('start');
+        showToast('Έναρξη βάρδιας');
+        return;
+      }
+      const endMs=Date.now();
+      localStorage.removeItem(KEY_TIMER_START);
+      updateTimerUI();
+      playTimerCue('stop');
+      showTimerGif('stop');
+      const splitEntries = buildMidnightSplitEntries(startMs, endMs);
+      entries.push(...splitEntries);
+      sortAndSaveEntries();
+      const totalMins = splitEntries.reduce((s, e) => s + (e.minutes || 0), 0);
+      if (splitEntries.length > 1) {
+        const parts = splitEntries.map(e => `${fmtDateGR(e.date).slice(0,5)} ${fmtMinutes(e.minutes)}`).join(' + ');
+        showToast(`Λήξη βάρδιας • ${parts}`);
+      } else {
+        showToast(`Λήξη βάρδιας • ${fmtMinutes(totalMins)}`);
+      }
+    }
+
+    function quickSaveTip(amount) {
+      const now = new Date();
+      entries.push({ id:Date.now()+'-'+Math.random().toString(36).slice(2,6), createdAt:now.getTime(), time:now.toTimeString().slice(0,5), kind:'tip', date:toLocalISO(now), wolt:0, efood:0, tips:Number(amount.toFixed(2)), minutes:0 });
+      sortAndSaveEntries();
+      showToast(`+${fmtEUR(amount)} tip`);
+    }
+    function saveEntry() {
+      const date=document.getElementById('in-date').value||todayISO(), wolt=parseFloat(String(document.getElementById('in-wolt').value).replace(',','.'))||0, efood=parseFloat(String(document.getElementById('in-efood').value).replace(',','.'))||0, tips=parseFloat(String(document.getElementById('in-tips').value).replace(',','.'))||0, minutes=parseCustomHoursToMinutes(document.getElementById('in-hours').value);
+      if(!wolt&&!efood&&!tips&&!minutes){ showToast('Συμπλήρωσε ένα πεδίο'); return; }
+      if(editingId){ entries=entries.map(e=>e.id===editingId?{...e,date,wolt,efood,tips,minutes}:e); editingId=null; document.getElementById('cancel-edit-btn').style.display='none'; document.getElementById('save-entry-btn').textContent='Αποθήκευση'; showToast('Ενημερώθηκε'); }
+      else { entries.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),createdAt:Date.now(),time:nowTimeHM(),kind:(!wolt&&!efood&&!minutes&&tips>0)?'tip':'shift',date,wolt,efood,tips,minutes}); showToast('Αποθηκεύτηκε'); }
+      sortAndSaveEntries(); ['in-wolt','in-efood','in-hours'].forEach(id=>document.getElementById(id).value=''); document.getElementById('in-tips').value='0'; document.getElementById('hours-preview').querySelector('span').textContent='0ώ 0λ';
+    }
+    function startEdit(id){ const item=entries.find(e=>e.id===id); if(!item)return; editingId=id; document.getElementById('in-date').value=item.date; document.getElementById('in-wolt').value=item.wolt||''; document.getElementById('in-efood').value=item.efood||''; document.getElementById('in-tips').value=item.tips||0; document.getElementById('in-hours').value=item.minutes?minutesToCustomInput(item.minutes):''; document.getElementById('hours-preview').querySelector('span').textContent=fmtMinutes(item.minutes||0); document.getElementById('cancel-edit-btn').style.display='inline-block'; document.getElementById('save-entry-btn').textContent='Ενημέρωση'; switchTab('add',document.querySelector('.nav-btn[data-tab="add"]')); }
+    function cancelEdit(){ editingId=null; document.getElementById('cancel-edit-btn').style.display='none'; document.getElementById('save-entry-btn').textContent='Αποθήκευση'; }
+    function deleteEntry(id){
+      if (!confirm('Είστε σίγουρος ότι θέλετε να γίνει διαγραφή;')) return;
+      entries=entries.filter(e=>e.id!==id);
+      localStorage.setItem(KEY_ENTRIES,JSON.stringify(entries));
+      renderHistory();
+      renderStats();
+      showToast('Διαγράφηκε');
+    }
+    function toggleFolder(date){ openFolders.has(date)?openFolders.delete(date):openFolders.add(date); renderHistory(); }
+    function setSourceFilter(src){ activeSource=src; document.querySelectorAll('#source-filter .seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.src===src)); renderStats(); }
+    function setRange(type){ const now=new Date(),to=todayISO(); let from=to; if(type==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()||7)-1));from=toLocalISO(d);} else if(type==='month')from=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-01`; else if(type==='all')from='2000-01-01'; document.getElementById('f-from').value=from; document.getElementById('f-to').value=to; renderStats(); }
+
+    function renderStats(){
+      const from=document.getElementById('f-from').value||todayISO(), to=document.getElementById('f-to').value||todayISO();
+      const filtered=entries.filter(e=>e.date>=from&&e.date<=to);
+      const sumWolt=filtered.reduce((s,e)=>s+(e.wolt||0),0), sumEfood=filtered.reduce((s,e)=>s+(e.efood||0),0);
+      const sumApps=sumWolt+sumEfood, sumTips=filtered.reduce((s,e)=>s+(e.tips||0),0), sumMins=filtered.reduce((s,e)=>s+(e.minutes||0),0);
+      const hours=sumMins/60, days=new Set(filtered.map(e=>e.date)).size;
+      const labels={all:'Όλα',apps:'Wolt + efood',tips:'Tips'}, amounts={all:sumApps+sumTips,apps:sumApps,tips:sumTips}, activeTotal=amounts[activeSource];
+      document.getElementById('st-main-label').textContent='Σύνολο — '+labels[activeSource]; document.getElementById('st-main-total').textContent=fmtEUR(activeTotal);
+      const appsSplit=document.getElementById('st-apps-split');
+      if(activeSource==='apps'){
+        appsSplit.style.display='grid';
+        document.getElementById('st-hero-efood').textContent=fmtEUR(sumEfood);
+        document.getElementById('st-hero-wolt').textContent=fmtEUR(sumWolt);
+      } else {
+        appsSplit.style.display='none';
+      }
+      document.getElementById('st-main-sub').textContent=fmtMinutes(sumMins); document.getElementById('st-hours-only').textContent=fmtMinutes(sumMins);
+      document.getElementById('st-avg').textContent=(hours>0?(activeTotal/hours).toFixed(2).replace('.',','):'0,00')+' €/ώ';
+      document.getElementById('st-days').textContent=days; document.getElementById('st-avg-day').textContent='Μ.Ο./μέρα: '+fmtEUR(days>0?activeTotal/days:0);
+      document.getElementById('st-apps').textContent=fmtEUR(sumApps); document.getElementById('st-apps-hr').textContent=(hours>0?(sumApps/hours).toFixed(2).replace('.',','):'0,00')+' €/ώ';
+      document.getElementById('st-tips').textContent=fmtEUR(sumTips); document.getElementById('st-tips-hr').textContent=(hours>0?(sumTips/hours).toFixed(2).replace('.',','):'0,00')+' €/ώ';
+    }
+    function copySummary(){
+      const extra=activeSource==='apps'?` (efood ${document.getElementById('st-hero-efood').textContent} • Wolt ${document.getElementById('st-hero-wolt').textContent})`:'';
+      navigator.clipboard?.writeText(`Fisek Rider 2 — ${document.getElementById('st-main-label').textContent}: ${document.getElementById('st-main-total').textContent}${extra}`).then(()=>showToast('Αντιγράφηκε'));
+    }
+
+    function setIndexDay(which){ const realToday=todayISO(); const target=which==='tomorrow'?addDaysISO(realToday,1):realToday; document.getElementById('idx-date').value=target; syncDaySwitchUI(); syncWeather(false); }
+    function syncDaySwitchUI(){ const realToday=todayISO(), realTomorrow=addDaysISO(realToday,1), cur=document.getElementById('idx-date').value; document.querySelectorAll('#idx-day-switch .seg-btn').forEach(btn=>btn.classList.toggle('active',(btn.dataset.day==='today'&&cur===realToday)||(btn.dataset.day==='tomorrow'&&cur===realTomorrow))); }
+
+    function orthodoxEaster(year){ const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=((d+e+114)%31)+1,j=new Date(year,m-1,day); j.setDate(j.getDate()+13); return j; }
+    function getHolidayBoost(iso){
+      const [y,m,d]=iso.split('-').map(Number);
+      const fixed={'01-01':['Πρωτοχρονιά',14],'01-06':['Θεοφάνεια',8],'02-14':['Αγ. Βαλεντίνου',18],'03-25':['25η Μαρτίου',10],'05-01':['Πρωτομαγιά',10],'08-15':['Δεκαπενταύγουστος',8],'10-28':['28η Οκτωβρίου',10],'12-24':['Παραμονή Χριστουγέννων',22],'12-25':['Χριστούγεννα',18],'12-26':['2η Χριστουγέννων',14],'12-31':['Παραμονή Πρωτοχρονιάς',24]};
+      const localThess={'05-12':['Αγία Γλυκερία (Πυλαία)',10],'05-13':['Άγιος Χριστόφορος (Πυλαία)',10],'07-20':['Προφήτης Ηλίας / Πυλαιώτικα',14],'07-26':['Αγία Παρασκευή (τοπική)',8],'10-26':['Άγιος Δημήτριος (Θεσσαλονίκη)',18],'12-06':['Άγιος Νικόλαος (τοπική)',10]};
+      const key=`${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if(fixed[key]) return {label:fixed[key][0],delta:fixed[key][1],isLocal:false,isEve:false};
+      const easter=orthodoxEaster(y);
+      const check=(off,label,delta)=>{const dt=new Date(easter);dt.setDate(dt.getDate()+off);return toLocalISO(dt)===iso?{label,delta,isLocal:false,isEve:false}:null;};
+      const movable=check(-70,'Τσικνοπέμπτη',20)||check(-48,'Καθαρά Δευτέρα',12)||check(-2,'Μεγάλη Παρασκευή',8)||check(0,'Κυριακή Πάσχα',16);
+      if(movable) return movable;
+      if(localThess[key]) return {label:localThess[key][0],delta:localThess[key][1],isLocal:true,isEve:false};
+      const nextIso=addDaysISO(iso,1); const [ny,nm,nd]=nextIso.split('-').map(Number); const nextKey=`${String(nm).padStart(2,'0')}-${String(nd).padStart(2,'0')}`;
+      if(fixed[nextKey]&&fixed[nextKey][1]>=18) return {label:`Προπαραμονή ${fixed[nextKey][0]}`,delta:Math.round(fixed[nextKey][1]*0.35),isLocal:false,isEve:true};
+      if(localThess[nextKey]&&localThess[nextKey][1]>=14) return {label:`Παραμονή ${localThess[nextKey][0]}`,delta:Math.round(localThess[nextKey][1]*0.35),isLocal:true,isEve:true};
+      const nextMovable=(()=>{const dt=new Date(easter);dt.setDate(dt.getDate()-70);return toLocalISO(dt)===nextIso;})();
+      if(nextMovable) return {label:'Προπαραμονή Τσικνοπέμπτης',delta:7,isLocal:false,isEve:true};
+      return {label:'Κανονική μέρα',delta:0,isLocal:false,isEve:false};
+    }
+    function getNextHolidayInfo(fromIso){ for(let i=1;i<=120;i++){const cand=addDaysISO(fromIso,i);const h=getHolidayBoost(cand);if(h.delta>0&&!h.isEve)return{iso:cand,dateGR:fmtDateGR(cand),label:h.label,delta:h.delta};} return{iso:fromIso,dateGR:fmtDateGR(fromIso),label:'—',delta:0}; }
+    function cacheCoversDate(iso){ return !!(hourlyCache&&hourlyCache.hourly&&Array.isArray(hourlyCache.hourly.time)&&hourlyCache.hourly.time.some(t=>t.startsWith(`${iso}T`))); }
+
+    async function syncWeather(forceToast){
+      const iso=document.getElementById('idx-date').value||todayISO(), now=Date.now();
+      if(!forceToast&&hourlyCache&&cacheCoversDate(iso)&&now-hourlyCache.ts<30*60*1000){ document.getElementById('idx-sync-status').textContent='Cached'; recomputeIndex(); return; }
+      try{
+        const url='https://api.open-meteo.com/v1/forecast?latitude=40.56&longitude=22.99&hourly=temperature_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,wind_speed_10m,weather_code&forecast_days=3&timezone=auto';
+        const res=await fetch(url); const data=await res.json();
+        if(data.hourly&&Array.isArray(data.hourly.time)){ hourlyCache={ts:now,hourly:data.hourly}; localStorage.setItem(KEY_WEATHER_HOURLY,JSON.stringify(hourlyCache)); document.getElementById('idx-sync-status').textContent='Live Ωριαίο'; if(forceToast)showToast('Ανανεώθηκε η ωριαία πρόγνωση'); }
+      }catch{ document.getElementById('idx-sync-status').textContent=hourlyCache?'Offline Cache':'Χωρίς δίκτυο'; if(forceToast)showToast('Δεν υπάρχει δίκτυο για ανανέωση'); }
+      recomputeIndex();
+    }
+
+    function weatherIcon(code,rain,snow){ if(snow>0||[71,73,75,95,99].includes(code))return '❄️'; if(rain>0||[51,53,55,61,63,65,80,81,82].includes(code))return '🌧️'; if([1,2,3].includes(code))return '⛅'; return '☀️'; }
+    function getHourWeather(iso,hm){ if(!hourlyCache||!hourlyCache.hourly)return null; const h=hourlyCache.hourly; const idx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`)); if(idx===-1)return null; return{time:h.time[idx],temp:h.temperature_2m[idx],feels:h.apparent_temperature[idx],pop:h.precipitation_probability[idx]||0,rain:(h.rain[idx]||0)+(h.showers[idx]||0),snow:h.snowfall[idx]||0,wind:h.wind_speed_10m[idx]||0,code:h.weather_code[idx]||0}; }
+    function selectHourlySlot(isoStr,hmStr){ document.getElementById('idx-date').value=isoStr; document.getElementById('idx-time').value=hmStr; syncDaySwitchUI(); recomputeIndex(); }
+
+    function recomputeIndex(){
+      const iso=document.getElementById('idx-date').value||todayISO(), hm=document.getElementById('idx-time').value||nowTimeHM(), [y,m,d]=iso.split('-').map(Number), [hh]=hm.split(':').map(Number), dow=new Date(y,m-1,d).getDay();
+      const dayDelta={0:18,1:-10,2:-7,3:-2,4:5,5:20,6:24}[dow]??0;
+      let timeDelta=-6; if(hh>=12&&hh<=15)timeDelta=10; else if(hh>=19&&hh<=23)timeDelta=22; else if(hh===18||hh===0)timeDelta=8;
+      const hol=getHolidayBoost(iso), seasonDelta=[12,10,4,2,0,-4,-8,-10,-2,3,8,14][m-1]??0, payDelta=(d<=5||d>=26)?6:0, hw=getHourWeather(iso,hm);
+      let weatherDelta=0;
+      if(hw){ const feels=hw.feels??hw.temp; if(hw.snow>0||[71,73,75,95,99].includes(hw.code))weatherDelta=26; else if(hw.rain>0||hw.pop>=65)weatherDelta=20; else if(hw.pop>=35)weatherDelta=9; else if(feels<=4)weatherDelta=11; else if(hw.wind>=30)weatherDelta=8; else if(hw.temp>=34)weatherDelta=8; else weatherDelta=-3; }
+      let effectiveHolidayDelta=hol.delta;
+      if(hol.delta>0&&hol.isLocal){ if(weatherDelta>=15)effectiveHolidayDelta=Math.round(hol.delta*0.55); else if(weatherDelta>=8)effectiveHolidayDelta=Math.round(hol.delta*0.8); }
+      const totalMins=entries.reduce((s,e)=>s+(e.minutes||0),0), totalRev=entries.reduce((s,e)=>s+(e.wolt||0)+(e.efood||0)+(e.tips||0),0);
+      let paceDelta=0; if(totalMins>=60){const eurHr=totalRev/(totalMins/60);paceDelta=eurHr>=12?8:eurHr>=8?3:-4;}
+      let raw=34+dayDelta+timeDelta+effectiveHolidayDelta+seasonDelta+payDelta+weatherDelta+paceDelta;
+      if(raw>92)raw=92+(raw-92)*0.45; raw=Math.max(0,Math.min(100,raw));
+      const angle=(-90+(raw/100)*180).toFixed(1);
+      document.getElementById('gauge-needle').setAttribute('transform',`rotate(${angle} 130 130)`); document.getElementById('mini-gauge-needle').setAttribute('transform',`rotate(${angle} 70 68)`);
+      const zoneIdx=raw<20?0:raw<40?1:raw<60?2:raw<80?3:4, regimes=['Νεκρά','Ήρεμα','Μέτρια','Δυνατά','Φωτιά'], colors=['#ef4444','#f97316','#eab308','#22c55e','#38bdf8'];
+      const regEl=document.getElementById('idx-regime'); regEl.textContent=regimes[zoneIdx]; regEl.style.color=colors[zoneIdx];
+      const holPrefix=hol.isLocal?'Τοπική':'Γιορτή', holPart=effectiveHolidayDelta>0?` · ${holPrefix}: ${hol.label} (+${effectiveHolidayDelta})`:'';
+      document.getElementById('idx-sub').textContent=`Επιλεγμένη ώρα: ${fmtDateGR(iso)} ${hm.slice(0,5)}${holPart}`;
+      const nextHol=getNextHolidayInfo(iso), holStatus=effectiveHolidayDelta>0?`${holPrefix}: ${hol.label} (+${effectiveHolidayDelta})`:'Γιορτή: καμία σήμερα';
+      const isDampened=(hol.isLocal&&hol.delta>0&&effectiveHolidayDelta!==hol.delta), weatherWeightNote=isDampened?` · Μειωμένο βάρος λόγω καιρού (${hol.delta}→${effectiveHolidayDelta})`:'';
+      const detailEl=document.getElementById('idx-detail'); detailEl.textContent=`${holStatus}${weatherWeightNote} · Επόμενη: ${nextHol.dateGR} ${nextHol.label} (+${nextHol.delta})`;
+      detailEl.classList.toggle('active-holiday',effectiveHolidayDelta>0&&!isDampened); detailEl.classList.toggle('weather-dampened',isDampened);
+      document.querySelectorAll('#idx-zones .zone-pill').forEach((el,i)=>el.classList.toggle('active',i===zoneIdx));
+      const miniRegEl=document.getElementById('mini-idx-regime'); miniRegEl.textContent=regimes[zoneIdx]; miniRegEl.style.color=colors[zoneIdx];
+      const hwDesc=hw?`${weatherIcon(hw.code,hw.rain,hw.snow)} ${Math.round(hw.temp)}°C`:'Πάτα για καιρό';
+      document.getElementById('mini-idx-sub').textContent=`${fmtDateGR(iso)} ${hm.slice(0,5)} · ${hwDesc}${effectiveHolidayDelta>0?` · ${hol.label}`:''}`;
+      const strip=document.getElementById('idx-hourly');
+      if(hourlyCache&&hourlyCache.hourly){
+        const h=hourlyCache.hourly; let startIdx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`));
+        if(startIdx===-1)startIdx=h.time.findIndex(t=>t.startsWith(`${iso}T`)); if(startIdx===-1)startIdx=0;
+        const tiles=[];
+        for(let i=startIdx;i<Math.min(h.time.length,startIdx+12);i++){
+          const slotIso=h.time[i].slice(0,10), slotHM=h.time[i].slice(11,16), rain=(h.rain[i]||0)+(h.showers[i]||0), snow=h.snowfall[i]||0, pop=h.precipitation_probability[i]||0;
+          const isSelected=slotIso===iso&&slotHM.slice(0,2)===hm.slice(0,2);
+          tiles.push(`<button type="button" class="hour-tile ${isSelected?'active':''}" onclick="selectHourlySlot('${slotIso}','${slotHM}')"><div class="hour-t num">${slotHM}</div><div class="hour-ic">${weatherIcon(h.weather_code[i]||0,rain,snow)}</div><div class="hour-temp num">${Math.round(h.temperature_2m[i])}°</div><div class="hour-rain num">${pop}%</div></button>`);
+        }
+        strip.innerHTML=tiles.join('')||'<div style="color:var(--muted);font-size:0.82rem;">Δεν υπάρχουν ωριαία δεδομένα για αυτή την ημερομηνία.</div>';
+      } else { strip.innerHTML='<div style="color:var(--muted);font-size:0.82rem;">Πάτα ανανέωση καιρού για ωριαία πρόγνωση.</div>'; }
+    }
+
+    function renderHistory(){
+      const list=document.getElementById('history-list');
+      if(!entries.length){document.getElementById('hist-count').textContent='0 ημέρες';list.innerHTML='<div class="card" style="color:var(--muted);text-align:center;">Δεν υπάρχουν καταχωρήσεις ακόμα.</div>';return;}
+      const groups=new Map(); entries.forEach(e=>{if(!groups.has(e.date))groups.set(e.date,[]);groups.get(e.date).push(e);});
+      const dates=Array.from(groups.keys()).sort((a,b)=>b.localeCompare(a));
+      document.getElementById('hist-count').textContent=`${dates.length} ${dates.length===1?'ημέρα':'ημέρες'}`;
+      list.innerHTML=dates.map(date=>{
+        const items=groups.get(date), dayApps=items.reduce((s,e)=>s+(e.wolt||0)+(e.efood||0),0), dayTips=items.reduce((s,e)=>s+(e.tips||0),0), dayMins=items.reduce((s,e)=>s+(e.minutes||0),0), isOpen=openFolders.has(date);
+        const rows=items.map(e=>{const total=(e.wolt||0)+(e.efood||0)+(e.tips||0);const isTipOnly=e.kind==='tip'||(!(e.wolt||e.efood||e.minutes)&&e.tips>0);return `<div class="entry-item"><div class="entry-top"><div><span class="entry-time num">${e.time||'—'}</span>${isTipOnly?'<span class="pill-tag">Tip</span>':''}</div><div style="display:flex;align-items:center;gap:8px;"><span class="entry-total num">${fmtEUR(total)}</span><div class="icon-actions"><button class="btn-icon" onclick="startEdit('${e.id}')">✎</button><button class="btn-icon danger" onclick="deleteEntry('${e.id}')">✕</button></div></div></div><div class="entry-meta num">${isTipOnly?`Tip: ${fmtEUR(e.tips)}`:`Wolt+efood: ${fmtEUR((e.wolt||0)+(e.efood||0))} • Tips: ${fmtEUR(e.tips)} • ${fmtMinutes(e.minutes)}`}</div></div>`;}).join('');
+        return `<div class="folder-card ${isOpen?'open':''}"><button type="button" class="folder-header" onclick="toggleFolder('${date}')"><div class="folder-left"><div class="folder-icon">📁</div><div><div class="folder-date num"><span>${fmtDateGR(date)}</span><span class="folder-count">${items.length}</span></div><div class="folder-sub num"><span>Wolt+efood: ${fmtEUR(dayApps)}</span><span style="color:var(--tips);">Tips: ${fmtEUR(dayTips)}</span>${dayMins?`<span>• ${fmtMinutes(dayMins)}</span>`:''}</div></div></div><div class="folder-right"><span class="folder-total num">${fmtEUR(dayApps+dayTips)}</span><span class="folder-chevron">▾</span></div></button><div class="folder-body">${rows}</div></div>`;
+      }).join('');
+    }
+    function exportBackup(){const b=new Blob([JSON.stringify({entries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fisek-rider-2-backup-${todayISO()}.json`;a.click();}
+    function importBackup(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.entries)){entries=d.entries;localStorage.setItem(KEY_ENTRIES,JSON.stringify(entries));renderHistory();renderStats();showToast('Επαναφορά ΟΚ');}}catch{showToast('Μη έγκυρο JSON');}};r.readAsText(f);}
+    function exportCSV(){const csv='Ημερομηνία,Ώρα,Τύπος,Wolt,efood,Tips,Λεπτά\n'+entries.map(e=>`${e.date},${e.time||''},${e.kind||'shift'},${e.wolt},${e.efood},${e.tips},${e.minutes}`).join('\n');const b=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fisek-rider-2-${todayISO()}.csv`;a.click();}
+
+    document.getElementById('in-date').value=todayISO();
+    document.getElementById('idx-date').value=todayISO();
+    document.getElementById('idx-time').value=nowTimeHM();
+    updateSoundUI();
+    syncDaySwitchUI();
+    updateTimerUI();
+    setRange('today');
+    syncWeather(false);
+    recomputeIndex();
+  </script>
+</body>
+</html>
