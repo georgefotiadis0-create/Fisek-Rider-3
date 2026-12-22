@@ -87,6 +87,25 @@
     .seg-btn { background: transparent; border: none; color: var(--muted); padding: 8px 6px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
     .seg-btn.active { background: linear-gradient(135deg,#f1f5f9,#cbd5e1); color: #09090b; font-weight: 700; }
 
+    .city-box {
+      background: rgba(56,189,248,0.06);
+      border: 0.5px solid rgba(56,189,248,0.28);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .city-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ice);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .quick-ranges { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 12px; }
     .quick-ranges button { background: var(--surface-2); border: 0.5px solid var(--border); color: var(--muted); border-radius: 10px; padding: 7px 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
 
@@ -348,11 +367,21 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin:0 0 10px;">Καιρός — Επόμενες ώρες</div>
+        <div class="section-title" style="margin:0 0 10px;"><span id="idx-hourly-title">Καιρός — Τώρα & προηγούμενες/επόμενες ώρες</span><span id="idx-city-pill" style="color:var(--ice);">Θεσσαλονίκη</span></div>
         <div class="hourly-strip" id="idx-hourly"></div>
       </div>
 
       <div class="card">
+        <div class="city-box">
+          <div class="city-box-label">
+            <span>Περιοχή Καιρού</span>
+            <span id="idx-city-coords" class="num" style="color:var(--muted);">40.56, 22.99</span>
+          </div>
+          <div class="segmented two-col" id="idx-city-switch">
+            <button type="button" class="seg-btn active" data-city="thessaloniki" onclick="setWeatherCity('thessaloniki')">Καιρός Θεσσαλονίκης</button>
+            <button type="button" class="seg-btn" data-city="athens" onclick="setWeatherCity('athens')">Καιρός Αθήνας</button>
+          </div>
+        </div>
         <div class="segmented two-col" id="idx-day-switch" style="margin-bottom:12px;">
           <button type="button" class="seg-btn active" data-day="today" onclick="setIndexDay('today')">Σήμερα</button>
           <button type="button" class="seg-btn" data-day="tomorrow" onclick="setIndexDay('tomorrow')">Αύριο</button>
@@ -361,7 +390,7 @@
           <div><label for="idx-date">Ημερομηνία</label><input type="date" id="idx-date" onchange="syncDaySwitchUI();syncWeather(false);" /></div>
           <div><label for="idx-time">Ώρα</label><input type="time" id="idx-time" onchange="recomputeIndex()" /></div>
         </div>
-        <button type="button" class="btn-secondary" onclick="syncWeather(true)">Ανανέωση ωριαίου καιρού (Πυλαία)</button>
+        <button type="button" class="btn-secondary" id="idx-refresh-btn" onclick="syncWeather(true)">Ανανέωση ωριαίου καιρού (Θεσσαλονίκη)</button>
       </div>
     </section>
 
@@ -391,8 +420,14 @@
   <script>
     const KEY_ENTRIES = 'rider_entries_v2';
     const KEY_TIMER_START = 'rider_active_timer_start_v1';
-    const KEY_WEATHER_HOURLY = 'rider_weather_hourly_v1';
+    const KEY_WEATHER_HOURLY = 'rider_weather_hourly_v2';
+    const KEY_WEATHER_CITY = 'rider_weather_city_v1';
     const KEY_SOUND_ENABLED = 'rider_sound_enabled_v1';
+
+    const WEATHER_CITIES = {
+      thessaloniki: { label: 'Θεσσαλονίκη', short: 'Θεσσαλονίκη', lat: 40.56, lon: 22.99 },
+      athens: { label: 'Αθήνα', short: 'Αθήνα', lat: 37.98, lon: 23.73 }
+    };
 
     const BUILTIN_GIF_CUES = {
       start: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#30d158" stroke-width="6" stroke-dasharray="18 10"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="1.1s" repeatCount="indefinite"/></circle><polygon points="48,38 84,60 48,82" fill="#30d158"/></svg>'),
@@ -400,10 +435,30 @@
     };
 
     let entries = JSON.parse(localStorage.getItem(KEY_ENTRIES) || '[]');
-    let hourlyCache = JSON.parse(localStorage.getItem(KEY_WEATHER_HOURLY) || 'null');
+    let weatherCacheByCity = JSON.parse(localStorage.getItem(KEY_WEATHER_HOURLY) || '{}');
+    let selectedCity = WEATHER_CITIES[localStorage.getItem(KEY_WEATHER_CITY)] ? localStorage.getItem(KEY_WEATHER_CITY) : 'thessaloniki';
     let soundEnabled = localStorage.getItem(KEY_SOUND_ENABLED) !== '0';
     let activeSource = 'all', editingId = null, timerInterval = null, gifOverlayTimer = null, openFolders = new Set();
     let audioCtx = null;
+
+    function getActiveCityConfig() { return WEATHER_CITIES[selectedCity] || WEATHER_CITIES.thessaloniki; }
+    function getActiveHourlyCache() { return weatherCacheByCity[selectedCity] || null; }
+
+    function updateCityUI() {
+      const cfg = getActiveCityConfig();
+      document.querySelectorAll('#idx-city-switch .seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.city === selectedCity));
+      document.getElementById('idx-city-pill').textContent = cfg.short;
+      document.getElementById('idx-city-coords').textContent = `${cfg.lat.toFixed(2)}, ${cfg.lon.toFixed(2)}`;
+      document.getElementById('idx-refresh-btn').textContent = `Ανανέωση ωριαίου καιρού (${cfg.short})`;
+    }
+
+    function setWeatherCity(cityKey) {
+      if (!WEATHER_CITIES[cityKey]) return;
+      selectedCity = cityKey;
+      localStorage.setItem(KEY_WEATHER_CITY, selectedCity);
+      updateCityUI();
+      syncWeather(false);
+    }
 
     function hideGifOverlay() {
       const overlay = document.getElementById('gif-overlay');
@@ -499,7 +554,7 @@
       if (btn) btn.classList.add('active');
       if (id==='add') recomputeIndex();
       if (id==='stats') setRange('today');
-      if (id==='index') { syncDaySwitchUI(); syncWeather(false); recomputeIndex(); }
+      if (id==='index') { updateCityUI(); syncDaySwitchUI(); syncWeather(false); recomputeIndex(); }
       if (id==='history') renderHistory();
     }
 
@@ -646,34 +701,44 @@
       const check=(off,label,delta)=>{const dt=new Date(easter);dt.setDate(dt.getDate()+off);return toLocalISO(dt)===iso?{label,delta,isLocal:false,isEve:false}:null;};
       const movable=check(-70,'Τσικνοπέμπτη',20)||check(-48,'Καθαρά Δευτέρα',12)||check(-2,'Μεγάλη Παρασκευή',8)||check(0,'Κυριακή Πάσχα',16);
       if(movable) return movable;
-      if(localThess[key]) return {label:localThess[key][0],delta:localThess[key][1],isLocal:true,isEve:false};
+      if(selectedCity==='thessaloniki'&&localThess[key]) return {label:localThess[key][0],delta:localThess[key][1],isLocal:true,isEve:false};
       const nextIso=addDaysISO(iso,1); const [ny,nm,nd]=nextIso.split('-').map(Number); const nextKey=`${String(nm).padStart(2,'0')}-${String(nd).padStart(2,'0')}`;
       if(fixed[nextKey]&&fixed[nextKey][1]>=18) return {label:`Προπαραμονή ${fixed[nextKey][0]}`,delta:Math.round(fixed[nextKey][1]*0.35),isLocal:false,isEve:true};
-      if(localThess[nextKey]&&localThess[nextKey][1]>=14) return {label:`Παραμονή ${localThess[nextKey][0]}`,delta:Math.round(localThess[nextKey][1]*0.35),isLocal:true,isEve:true};
+      if(selectedCity==='thessaloniki'&&localThess[nextKey]&&localThess[nextKey][1]>=14) return {label:`Παραμονή ${localThess[nextKey][0]}`,delta:Math.round(localThess[nextKey][1]*0.35),isLocal:true,isEve:true};
       const nextMovable=(()=>{const dt=new Date(easter);dt.setDate(dt.getDate()-70);return toLocalISO(dt)===nextIso;})();
       if(nextMovable) return {label:'Προπαραμονή Τσικνοπέμπτης',delta:7,isLocal:false,isEve:true};
       return {label:'Κανονική μέρα',delta:0,isLocal:false,isEve:false};
     }
     function getNextHolidayInfo(fromIso){ for(let i=1;i<=120;i++){const cand=addDaysISO(fromIso,i);const h=getHolidayBoost(cand);if(h.delta>0&&!h.isEve)return{iso:cand,dateGR:fmtDateGR(cand),label:h.label,delta:h.delta};} return{iso:fromIso,dateGR:fmtDateGR(fromIso),label:'—',delta:0}; }
-    function cacheCoversDate(iso){ return !!(hourlyCache&&hourlyCache.hourly&&Array.isArray(hourlyCache.hourly.time)&&hourlyCache.hourly.time.some(t=>t.startsWith(`${iso}T`))); }
+    function cacheCoversDate(iso){ const cache=getActiveHourlyCache(); return !!(cache&&cache.hourly&&Array.isArray(cache.hourly.time)&&cache.hourly.time.some(t=>t.startsWith(`${iso}T`))); }
 
     async function syncWeather(forceToast){
-      const iso=document.getElementById('idx-date').value||todayISO(), now=Date.now();
-      if(!forceToast&&hourlyCache&&cacheCoversDate(iso)&&now-hourlyCache.ts<30*60*1000){ document.getElementById('idx-sync-status').textContent='Cached'; recomputeIndex(); return; }
+      const iso=document.getElementById('idx-date').value||todayISO(), now=Date.now(), cfg=getActiveCityConfig();
+      const cache=getActiveHourlyCache();
+      if(!forceToast&&cache&&cacheCoversDate(iso)&&now-cache.ts<30*60*1000){ document.getElementById('idx-sync-status').textContent=`Cached · ${cfg.short}`; recomputeIndex(); return; }
       try{
-        const url='https://api.open-meteo.com/v1/forecast?latitude=40.56&longitude=22.99&hourly=temperature_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,wind_speed_10m,weather_code&forecast_days=3&timezone=auto';
+        const url=`https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,rain,showers,snowfall,wind_speed_10m,weather_code&forecast_days=3&timezone=auto`;
         const res=await fetch(url); const data=await res.json();
-        if(data.hourly&&Array.isArray(data.hourly.time)){ hourlyCache={ts:now,hourly:data.hourly}; localStorage.setItem(KEY_WEATHER_HOURLY,JSON.stringify(hourlyCache)); document.getElementById('idx-sync-status').textContent='Live Ωριαίο'; if(forceToast)showToast('Ανανεώθηκε η ωριαία πρόγνωση'); }
-      }catch{ document.getElementById('idx-sync-status').textContent=hourlyCache?'Offline Cache':'Χωρίς δίκτυο'; if(forceToast)showToast('Δεν υπάρχει δίκτυο για ανανέωση'); }
+        if(data.hourly&&Array.isArray(data.hourly.time)){
+          weatherCacheByCity[selectedCity]={ts:now,hourly:data.hourly};
+          localStorage.setItem(KEY_WEATHER_HOURLY,JSON.stringify(weatherCacheByCity));
+          document.getElementById('idx-sync-status').textContent=`Live · ${cfg.short}`;
+          if(forceToast)showToast(`Ανανεώθηκε ο καιρός (${cfg.short})`);
+        }
+      }catch{
+        document.getElementById('idx-sync-status').textContent=cache?`Offline · ${cfg.short}`:'Χωρίς δίκτυο';
+        if(forceToast)showToast('Δεν υπάρχει δίκτυο για ανανέωση');
+      }
       recomputeIndex();
     }
 
     function weatherIcon(code,rain,snow){ if(snow>0||[71,73,75,95,99].includes(code))return '❄️'; if(rain>0||[51,53,55,61,63,65,80,81,82].includes(code))return '🌧️'; if([1,2,3].includes(code))return '⛅'; return '☀️'; }
-    function getHourWeather(iso,hm){ if(!hourlyCache||!hourlyCache.hourly)return null; const h=hourlyCache.hourly; const idx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`)); if(idx===-1)return null; return{time:h.time[idx],temp:h.temperature_2m[idx],feels:h.apparent_temperature[idx],pop:h.precipitation_probability[idx]||0,rain:(h.rain[idx]||0)+(h.showers[idx]||0),snow:h.snowfall[idx]||0,wind:h.wind_speed_10m[idx]||0,code:h.weather_code[idx]||0}; }
+    function getHourWeather(iso,hm){ const cache=getActiveHourlyCache(); if(!cache||!cache.hourly)return null; const h=cache.hourly; const idx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`)); if(idx===-1)return null; return{time:h.time[idx],temp:h.temperature_2m[idx],feels:h.apparent_temperature[idx],pop:h.precipitation_probability[idx]||0,rain:(h.rain[idx]||0)+(h.showers[idx]||0),snow:h.snowfall[idx]||0,wind:h.wind_speed_10m[idx]||0,code:h.weather_code[idx]||0}; }
     function selectHourlySlot(isoStr,hmStr){ document.getElementById('idx-date').value=isoStr; document.getElementById('idx-time').value=hmStr; syncDaySwitchUI(); recomputeIndex(); }
 
     function recomputeIndex(){
-      const iso=document.getElementById('idx-date').value||todayISO(), hm=document.getElementById('idx-time').value||nowTimeHM(), [y,m,d]=iso.split('-').map(Number), [hh]=hm.split(':').map(Number), dow=new Date(y,m-1,d).getDay();
+      const iso=document.getElementById('idx-date').value||todayISO(), hm=document.getElementById('idx-time').value||nowTimeHM(), cfg=getActiveCityConfig();
+      const [y,m,d]=iso.split('-').map(Number), [hh]=hm.split(':').map(Number), dow=new Date(y,m-1,d).getDay();
       const dayDelta={0:18,1:-10,2:-7,3:-2,4:5,5:20,6:24}[dow]??0;
       let timeDelta=-6; if(hh>=12&&hh<=15)timeDelta=10; else if(hh>=19&&hh<=23)timeDelta=22; else if(hh===18||hh===0)timeDelta=8;
       const hol=getHolidayBoost(iso), seasonDelta=[12,10,4,2,0,-4,-8,-10,-2,3,8,14][m-1]??0, payDelta=(d<=5||d>=26)?6:0, hw=getHourWeather(iso,hm);
@@ -690,7 +755,7 @@
       const zoneIdx=raw<20?0:raw<40?1:raw<60?2:raw<80?3:4, regimes=['Νεκρά','Ήρεμα','Μέτρια','Δυνατά','Φωτιά'], colors=['#ef4444','#f97316','#eab308','#22c55e','#38bdf8'];
       const regEl=document.getElementById('idx-regime'); regEl.textContent=regimes[zoneIdx]; regEl.style.color=colors[zoneIdx];
       const holPrefix=hol.isLocal?'Τοπική':'Γιορτή', holPart=effectiveHolidayDelta>0?` · ${holPrefix}: ${hol.label} (+${effectiveHolidayDelta})`:'';
-      document.getElementById('idx-sub').textContent=`Επιλεγμένη ώρα: ${fmtDateGR(iso)} ${hm.slice(0,5)}${holPart}`;
+      document.getElementById('idx-sub').textContent=`${cfg.short} · ${fmtDateGR(iso)} ${hm.slice(0,5)}${holPart}`;
       const nextHol=getNextHolidayInfo(iso), holStatus=effectiveHolidayDelta>0?`${holPrefix}: ${hol.label} (+${effectiveHolidayDelta})`:'Γιορτή: καμία σήμερα';
       const isDampened=(hol.isLocal&&hol.delta>0&&effectiveHolidayDelta!==hol.delta), weatherWeightNote=isDampened?` · Μειωμένο βάρος λόγω καιρού (${hol.delta}→${effectiveHolidayDelta})`:'';
       const detailEl=document.getElementById('idx-detail'); detailEl.textContent=`${holStatus}${weatherWeightNote} · Επόμενη: ${nextHol.dateGR} ${nextHol.label} (+${nextHol.delta})`;
@@ -698,18 +763,28 @@
       document.querySelectorAll('#idx-zones .zone-pill').forEach((el,i)=>el.classList.toggle('active',i===zoneIdx));
       const miniRegEl=document.getElementById('mini-idx-regime'); miniRegEl.textContent=regimes[zoneIdx]; miniRegEl.style.color=colors[zoneIdx];
       const hwDesc=hw?`${weatherIcon(hw.code,hw.rain,hw.snow)} ${Math.round(hw.temp)}°C`:'Πάτα για καιρό';
-      document.getElementById('mini-idx-sub').textContent=`${fmtDateGR(iso)} ${hm.slice(0,5)} · ${hwDesc}${effectiveHolidayDelta>0?` · ${hol.label}`:''}`;
+      document.getElementById('mini-idx-sub').textContent=`${cfg.short} · ${fmtDateGR(iso)} ${hm.slice(0,5)} · ${hwDesc}${effectiveHolidayDelta>0?` · ${hol.label}`:''}`;
+
       const strip=document.getElementById('idx-hourly');
-      if(hourlyCache&&hourlyCache.hourly){
-        const h=hourlyCache.hourly; let startIdx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`));
-        if(startIdx===-1)startIdx=h.time.findIndex(t=>t.startsWith(`${iso}T`)); if(startIdx===-1)startIdx=0;
+      const cache=getActiveHourlyCache();
+      if(cache&&cache.hourly){
+        const h=cache.hourly; let centerIdx=h.time.findIndex(t=>t.startsWith(`${iso}T${hm.slice(0,2)}`));
+        if(centerIdx===-1)centerIdx=h.time.findIndex(t=>t.startsWith(`${iso}T`)); if(centerIdx===-1)centerIdx=0;
+        const startIdx=Math.max(0,centerIdx-8);
+        const endIdx=Math.min(h.time.length,centerIdx+14);
         const tiles=[];
-        for(let i=startIdx;i<Math.min(h.time.length,startIdx+12);i++){
+        for(let i=startIdx;i<endIdx;i++){
           const slotIso=h.time[i].slice(0,10), slotHM=h.time[i].slice(11,16), rain=(h.rain[i]||0)+(h.showers[i]||0), snow=h.snowfall[i]||0, pop=h.precipitation_probability[i]||0;
           const isSelected=slotIso===iso&&slotHM.slice(0,2)===hm.slice(0,2);
           tiles.push(`<button type="button" class="hour-tile ${isSelected?'active':''}" onclick="selectHourlySlot('${slotIso}','${slotHM}')"><div class="hour-t num">${slotHM}</div><div class="hour-ic">${weatherIcon(h.weather_code[i]||0,rain,snow)}</div><div class="hour-temp num">${Math.round(h.temperature_2m[i])}°</div><div class="hour-rain num">${pop}%</div></button>`);
         }
         strip.innerHTML=tiles.join('')||'<div style="color:var(--muted);font-size:0.82rem;">Δεν υπάρχουν ωριαία δεδομένα για αυτή την ημερομηνία.</div>';
+        const activeTile=strip.querySelector('.hour-tile.active');
+        if(activeTile){
+          requestAnimationFrame(()=>{
+            strip.scrollLeft=Math.max(0,activeTile.offsetLeft-strip.offsetLeft);
+          });
+        }
       } else { strip.innerHTML='<div style="color:var(--muted);font-size:0.82rem;">Πάτα ανανέωση καιρού για ωριαία πρόγνωση.</div>'; }
     }
 
@@ -732,6 +807,7 @@
     document.getElementById('in-date').value=todayISO();
     document.getElementById('idx-date').value=todayISO();
     document.getElementById('idx-time').value=nowTimeHM();
+    updateCityUI();
     updateSoundUI();
     syncDaySwitchUI();
     updateTimerUI();
